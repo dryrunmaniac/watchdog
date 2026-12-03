@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Watchdog Viewer</title>
+  <link rel="icon" href="icons/icon32.png" />
+  <link rel="stylesheet" href="lib/vendor/rrweb-player.css" />
+  <link rel="stylesheet" href="viewer.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button id="back-btn" class="btn btn-secondary" title="Close this capture and open another" hidden>← Back</button>
+    <img src="icons/icon32.png" alt="" width="22" height="22" />
+    <h1>Watchdog Viewer</h1>
+    <span id="file-name" class="muted"></span>
+    <label class="btn btn-secondary open-btn">
+      Open capture…
+      <input id="file-input" type="file" accept=".zip,.wdog,.har,application/zip" hidden />
+    </label>
+  </header>
+
+  <main id="drop" class="drop">
+    <div class="drop-inner">
+      <div class="drop-icon">⬇</div>
+      <p><strong>Drop a Watchdog .zip or .wdog here</strong> (or a .har file)</p>
+      <p class="muted">or use "Open capture…" above. Files stay on your machine.</p>
+      <p id="drop-error" class="error-text" hidden></p>
+      <form id="unlock" class="unlock" hidden>
+        <p>🔒 <strong id="unlock-name"></strong> is encrypted. Enter the secret key to open it.</p>
+        <div class="unlock-row">
+          <input id="unlock-key" type="password" autocomplete="off" spellcheck="false" placeholder="Secret key" />
+          <button id="unlock-btn" class="btn btn-secondary" type="submit">Unlock</button>
+        </div>
+        <p id="unlock-error" class="error-text" hidden></p>
+      </form>
+      <div id="recent" class="recent" hidden>
+        <h2>Recent captures</h2>
+        <ul id="recent-list" class="recent-list"></ul>
+      </div>
+    </div>
+  </main>
+
+  <main id="app" hidden>
+    <section id="meta-bar" class="meta-bar"></section>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="replay">Replay + Network <span id="network-count" class="count"></span></button>
+      <button class="tab" data-tab="console">Console <span id="console-count" class="count"></span></button>
+      <button class="tab" data-tab="summary">Summary</button>
+    </nav>
+
+    <section class="panel" data-panel="summary" hidden>
+      <div class="summary-grid">
+        <div>
+          <h2>Details</h2>
+          <table id="meta-table" class="kv"></table>
+          <div id="warnings"></div>
+        </div>
+        <div>
+          <h2>Problems timeline</h2>
+          <p class="muted small">Errors, failed requests and navigation, oldest first. Click a request to inspect it.</p>
+          <ol id="timeline" class="timeline"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="replay">
+      <div class="split">
+        <div class="split-replay"><div id="replay"></div></div>
+        <div class="split-handle" id="split-handle" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize (double-click to reset)"></div>
+        <div class="split-network">
+          <div class="toolbar">
+            <input id="network-search" type="search" placeholder="Filter URL…" />
+            <div class="chips" id="network-types">
+              <button class="chip active" data-type="all">All</button>
+              <button class="chip" data-type="fetch/xhr">Fetch/XHR</button>
+              <button class="chip" data-type="doc">Doc</button>
+              <button class="chip" data-type="js">JS</button>
+              <button class="chip" data-type="css">CSS</button>
+              <button class="chip" data-type="img">Img</button>
+              <button class="chip" data-type="other">Other</button>
+            </div>
+            <label class="check"><input id="network-errors" type="checkbox" /> Errors only</label>
+            <label class="check" title="Scroll the request list along with the replay"><input id="network-follow" type="checkbox" checked /> Follow playback</label>
+            <button id="download-har" class="btn btn-secondary">Download HAR</button>
+          </div>
+          <div id="now-calling" class="now-calling" hidden></div>
+          <div class="network-split">
+            <div class="network-table-wrap">
+              <table class="network-table">
+                <thead>
+                  <tr><th>Status</th><th>Method</th><th>Name</th><th>Type</th><th>Size</th><th>Time</th><th>At</th></tr>
+                </thead>
+                <tbody id="network-body"></tbody>
+              </table>
+            </div>
+            <aside id="network-detail" class="network-detail" hidden></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="console" hidden>
+      <div class="toolbar">
+        <input id="console-search" type="search" placeholder="Filter console…" />
+        <div class="chips" id="console-levels">
+          <button class="chip active" data-level="all">All</button>
+          <button class="chip" data-level="error">Errors</button>
+          <button class="chip" data-level="warn">Warnings</button>
+          <button class="chip" data-level="log">Logs</button>
+          <button class="chip" data-level="nav">Navigation</button>
+        </div>
+      </div>
+      <div id="console-list" class="console-list"></div>
+    </section>
+
+  </main>
+
+  <script src="lib/vendor/rrweb-player.js"></script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

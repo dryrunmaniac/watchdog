@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Watchdog</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="head">
+    <img src="icons/icon32.png" alt="" width="20" height="20" />
+    <h1>Watchdog</h1>
+    <span id="host" class="host"></span>
+  </header>
+
+  <section id="status" class="card">
+    <div id="status-text" class="status-text">Checking…</div>
+    <div id="stats" class="stats" hidden></div>
+    <div id="headers-note" class="headers-note" hidden></div>
+    <div class="row">
+      <button id="enable-site" class="btn btn-secondary" hidden>Enable on this site</button>
+      <button id="reload-tab" class="btn btn-secondary" hidden>Reload tab</button>
+      <button id="allow-headers" class="btn btn-secondary" hidden title="Lets Watchdog record every request and response header, including API calls to other subdomains">Allow full headers</button>
+    </div>
+    <div id="record-cta" class="record-cta" hidden>
+      <p>
+        <strong>Background recording is off.</strong> Turn it on to capture the last few
+        minutes automatically — replay, console and network — so you're not stuck trying
+        to reproduce the bug on demand.
+      </p>
+      <button id="start-recording" class="btn btn-highlight">▶ Turn on recording</button>
+    </div>
+  </section>
+
+  <button id="capture" class="btn btn-capture" disabled>Checking…</button>
+
+  <!-- shown after Capture bug / Stop recording; the capture is already frozen at that click -->
+  <section id="details" class="card capture-fields" hidden>
+    <div class="field-title">Bug details (optional)</div>
+    <input id="bug-name" class="note" type="text" maxlength="60" placeholder="Bug title — e.g. &quot;checkout-500-error&quot;" />
+    <textarea id="note" class="note" rows="3" placeholder="Bug description — what went wrong?"></textarea>
+    <small id="enc-note" class="muted" hidden>🔒 This capture will be encrypted with your secret key.</small>
+    <div class="row">
+      <button id="confirm" class="btn btn-capture btn-confirm">✓ Confirm <span class="kbd">⌘⏎</span></button>
+      <button id="cancel" class="btn btn-secondary">Cancel</button>
+    </div>
+  </section>
+  <div id="result" class="result" hidden></div>
+
+  <section id="recent" class="card" hidden>
+    <div class="field-title">Recent captures</div>
+    <ul id="recent-list" class="sites"></ul>
+  </section>
+
+  <details class="card settings">
+    <summary>Settings</summary>
+    <label class="field">
+      Keep last
+      <select id="window-minutes">
+        <option value="1">1 min</option>
+        <option value="2">2 min</option>
+        <option value="5">5 min</option>
+        <option value="10">10 min</option>
+      </select>
+    </label>
+    <label class="field">
+      <input id="mask-inputs" type="checkbox" />
+      Mask all typed input in replay
+    </label>
+    <label class="field">
+      <input id="mask-text" type="checkbox" />
+      Mask all text in replay (hides what is on screen; replay shows blocks instead of words)
+    </label>
+    <label class="field">
+      <input id="redact" type="checkbox" />
+      Redact sensitive data (auth headers, cookies, password/token fields)
+    </label>
+    <div class="field-title">Encryption (advanced)</div>
+    <div id="enc-status" class="muted small"></div>
+    <div id="enc-buttons" class="row">
+      <button id="enc-setup" class="btn btn-secondary" hidden>Set secret key</button>
+      <button id="enc-copy" class="btn btn-secondary" hidden>Copy key</button>
+      <button id="enc-change" class="btn btn-secondary" hidden>Change key</button>
+      <button id="enc-remove" class="btn btn-secondary" hidden>Remove</button>
+    </div>
+    <div id="enc-editor" hidden>
+      <input id="secret-key" class="note" type="password" autocomplete="off" spellcheck="false" placeholder="16–128 characters" />
+      <label class="field"><input id="enc-show" type="checkbox" /> Show key</label>
+      <div id="enc-error" class="error-text" hidden></div>
+      <div class="row">
+        <button id="enc-generate" class="btn btn-secondary">Generate</button>
+        <button id="enc-copy-new" class="btn btn-secondary">Copy</button>
+        <button id="enc-save" class="btn btn-highlight">Save</button>
+        <button id="enc-cancel" class="btn btn-secondary">Cancel</button>
+      </div>
+      <small id="enc-hint" class="muted"></small>
+    </div>
+    <div class="field-title">Sites</div>
+    <ul id="sites" class="sites"></ul>
+    <small class="muted">Check a site to record on it. Recording, replay masking and window size changes apply after the tab reloads.</small>
+  </details>
+
+  <footer class="foot">
+    <a href="#" id="open-viewer">Open viewer →</a>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
